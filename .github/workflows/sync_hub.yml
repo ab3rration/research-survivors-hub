@@ -1,0 +1,29 @@
+name: Sync Research Survivors Hub
+
+on:
+  schedule:
+    - cron: '15,45 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Aggregate survivors and cycle stats
+        run: python update_hub.py
+      - name: Commit updated README if changed
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "Survivors Hub Bot"
+          git add README.md
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(hub): sync survivors & fleet scoreboard [skip ci]"
+            git push origin main
+          fi
